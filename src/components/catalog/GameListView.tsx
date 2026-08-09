@@ -157,13 +157,13 @@ export const GameListView: React.FC<GameListViewProps> = ({
               </div>
             </div>
 
-            {/* Prominent Mobile Edit Pencil Icon */}
+            {/* Prominent Mobile Edit Pencil Icon (Floating, Borderless) */}
             <button
               onClick={(e) => onEditGame(game, e)}
-              className="p-2.5 rounded-xl bg-white/5 hover:bg-[#0070D1] text-[#00E5FF] hover:text-white border border-white/10 transition-colors flex-shrink-0 ml-2"
+              className="p-2 text-slate-400 hover:text-[#00E5FF] active:scale-95 transition-colors flex-shrink-0 ml-2 border-none bg-transparent"
               title="Editar Juego"
             >
-              <Pencil size={16} />
+              <Pencil size={18} />
             </button>
           </div>
         ))}

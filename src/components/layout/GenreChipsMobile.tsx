@@ -12,13 +12,13 @@ export const GenreChipsMobile: React.FC<GenreChipsMobileProps> = ({
   onSelectGenre,
 }) => {
   return (
-    <div className="lg:hidden w-full overflow-x-auto py-2.5 px-4 flex items-center gap-2 no-scrollbar bg-transparent">
+    <div className="lg:hidden relative z-40 w-full overflow-x-auto py-2.5 px-4 flex items-center gap-2 no-scrollbar bg-black/40 backdrop-blur-md border-b border-white/10 shadow-sm">
       <button
         onClick={() => onSelectGenre('Todos')}
-        className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+        className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
           selectedGenre === 'Todos'
-            ? 'bg-[#0070D1] text-white shadow-md'
-            : 'bg-white/5 text-[#8A99AD] hover:bg-white/10 hover:text-white border border-white/10'
+            ? 'bg-[#0070D1] text-white shadow-[0_0_12px_rgba(0,112,209,0.5)]'
+            : 'bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white border border-white/15'
         }`}
       >
         Todos
@@ -28,10 +28,10 @@ export const GenreChipsMobile: React.FC<GenreChipsMobileProps> = ({
         <button
           key={genre}
           onClick={() => onSelectGenre(genre)}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+          className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
             selectedGenre === genre
-              ? 'bg-[#0070D1] text-white shadow-md font-semibold'
-              : 'bg-white/5 text-[#8A99AD] hover:bg-white/10 hover:text-white border border-white/10'
+              ? 'bg-[#0070D1] text-white shadow-[0_0_12px_rgba(0,112,209,0.5)] font-semibold'
+              : 'bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white border border-white/15'
           }`}
         >
           {genre}

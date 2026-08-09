@@ -99,23 +99,44 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     async function loadCloudData() {
       setIsLoadingCloud(true);
-      const cloudGames = await fetchGamesFromSupabase();
+      try {
+        const cloudGames = await fetchGamesFromSupabase();
 
-      if (cloudGames && cloudGames.length > 0) {
-        // Supabase is the absolute single source of truth
-        setGames(cloudGames);
-        localStorage.setItem('ps2_vault_games', JSON.stringify(cloudGames));
-      } else {
-        // Initial seed to Supabase if DB is brand new
-        for (const game of INITIAL_GAMES) {
-          await saveGameToSupabase(game);
+        if (cloudGames && cloudGames.length > 0) {
+          // Sync any new initial games to Supabase so cloud DB has them
+          const cloudIds = new Set(cloudGames.map((g) => g.id));
+          let hasNewGame = false;
+          for (const initialGame of INITIAL_GAMES) {
+            if (!cloudIds.has(initialGame.id)) {
+              await saveGameToSupabase(initialGame);
+              hasNewGame = true;
+            }
+          }
+
+          const finalCloudGames = hasNewGame ? await fetchGamesFromSupabase() : cloudGames;
+          // Merge cloud games with INITIAL_GAMES to ensure no game is ever missing
+          const mergedMap = new Map<string, GameItem>();
+          INITIAL_GAMES.forEach((g) => mergedMap.set(g.id, g));
+          finalCloudGames.forEach((g) => mergedMap.set(g.id, g));
+
+          const mergedList = Array.from(mergedMap.values());
+          setGames(mergedList);
+          localStorage.setItem('ps2_vault_games', JSON.stringify(mergedList));
+        } else {
+          // Initial seed to Supabase if DB is brand new
+          for (const game of INITIAL_GAMES) {
+            await saveGameToSupabase(game);
+          }
+          const freshGames = await fetchGamesFromSupabase();
+          const gamesToSet = freshGames.length > 0 ? freshGames : INITIAL_GAMES;
+          setGames(gamesToSet);
+          localStorage.setItem('ps2_vault_games', JSON.stringify(gamesToSet));
         }
-        const freshGames = await fetchGamesFromSupabase();
-        const gamesToSet = freshGames.length > 0 ? freshGames : INITIAL_GAMES;
-        setGames(gamesToSet);
-        localStorage.setItem('ps2_vault_games', JSON.stringify(gamesToSet));
+      } catch (err) {
+        console.error('Error loading cloud data:', err);
+      } finally {
+        setIsLoadingCloud(false);
       }
-      setIsLoadingCloud(false);
     }
     loadCloudData();
   }, []);
@@ -154,7 +175,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const timeA = (a as any).created_at ? new Date((a as any).created_at).getTime() : 0;
         const timeB = (b as any).created_at ? new Date((b as any).created_at).getTime() : 0;
         if (timeA !== timeB) return timeB - timeA;
-        return a.titulo.localeCompare(b.titulo);
+        return games.indexOf(a) - games.indexOf(b);
       }
       if (sortOption === 'alfabetico_za') {
         return b.titulo.localeCompare(a.titulo);
@@ -197,19 +218,11 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const addGame = async (gameData: Omit<GameItem, 'id'>) => {
     const id = gameData.codigoJuego || `SLUS-${Math.floor(10000 + Math.random() * 90000)}`;
-    const newGame: GameItem = { ...gameData, id };
+    const created_at = (gameData as any).created_at || new Date().toISOString();
+    const newGame: GameItem = { ...gameData, id, created_at };
     
-    // Save to Supabase first
-    await saveGameToSupabase(newGame);
-    
-    // Re-fetch from Supabase to guarantee state & alphabetical sorting consistency
-    const cloudGames = await fetchGamesFromSupabase();
-    if (cloudGames && cloudGames.length > 0) {
-      setGames(cloudGames);
-      localStorage.setItem('ps2_vault_games', JSON.stringify(cloudGames));
-    } else {
-      setGames((prev) => [newGame, ...prev]);
-    }
+    setGames((prev) => [newGame, ...prev]);
+    saveGameToSupabase(newGame).catch((err) => console.error('Error saving game to Supabase:', err));
   };
 
   const updateGame = async (id: string, updated: Partial<GameItem>) => {
@@ -229,12 +242,13 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     if (updatedGame) {
-      await saveGameToSupabase(updatedGame);
-      const cloudGames = await fetchGamesFromSupabase();
-      if (cloudGames && cloudGames.length > 0) {
-        setGames(cloudGames);
-        localStorage.setItem('ps2_vault_games', JSON.stringify(cloudGames));
+      if (updated.genero && selectedGenre !== 'Todos' && updated.genero !== selectedGenre) {
+        setSelectedGenre(updated.genero);
       }
+      if (updated.estado && selectedState !== 'Todos' && updated.estado !== selectedState) {
+        setSelectedState(updated.estado);
+      }
+      saveGameToSupabase(updatedGame).catch((err) => console.error('Error saving game to Supabase:', err));
     }
   };
 
@@ -242,12 +256,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGames((prev) => prev.filter((g) => g.id !== id));
     if (selectedGameForDetail?.id === id) setSelectedGameForDetail(null);
     if (gameToEdit?.id === id) setGameToEdit(null);
-    await deleteGameFromSupabase(id);
-    const cloudGames = await fetchGamesFromSupabase();
-    if (cloudGames && cloudGames.length > 0) {
-      setGames(cloudGames);
-      localStorage.setItem('ps2_vault_games', JSON.stringify(cloudGames));
-    }
+    deleteGameFromSupabase(id).catch((err) => console.error('Error deleting game from Supabase:', err));
   };
 
   return (

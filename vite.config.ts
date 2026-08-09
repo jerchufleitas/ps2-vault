@@ -11,4 +11,13 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      '/api/thegamesdb': {
+        target: 'https://api.thegamesdb.net/v1.1',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/thegamesdb/, ''),
+      },
+    },
+  },
 })

@@ -31,7 +31,7 @@ export interface GameItem {
   imagen: string;
   region: RegionType;
   idioma: string;
-  tamanioMb: number;
+  tamanioMb?: number;
   sinopsis?: string;
   etiquetaDvd?: boolean;
   copias?: number;

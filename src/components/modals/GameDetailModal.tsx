@@ -44,7 +44,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
           <div className="flex-1 space-y-3 text-center sm:text-left w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <Badge variant="cyan">{game.genero}</Badge>
-              <span className="font-mono text-xs text-[#8A99AD] bg-white/5 px-2 py-0.5 rounded border border-white/10">
+              <span className="font-mono text-xs text-[#8A99AD] bg-white/5 px-2 py-0.5 rounded border-none">
                 {game.id}
               </span>
               {game.faltaCaratula && (
@@ -80,13 +80,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 bg-white/[0.02] p-2 rounded-lg">
-                <HardDrive size={14} className="text-[#00E5FF]" />
-                <div>
-                  <span className="block text-[10px] uppercase font-mono">Tamaño ISO</span>
-                  <span className="text-white font-medium">{game.tamanioMb} MB</span>
-                </div>
-              </div>
+
 
               <div className="flex items-center gap-2 bg-white/[0.02] p-2 rounded-lg">
                 <Calendar size={14} className="text-[#00E5FF]" />
@@ -101,16 +95,16 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
 
         {/* Synopsis / Description */}
         {game.sinopsis && (
-          <div className="space-y-1.5 pt-2 border-t border-white/10">
+          <div className="space-y-1.5 pt-2 border-none">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#8A99AD]">Sinopsis</h4>
-            <p className="text-xs leading-relaxed text-[#C0CEE0] bg-white/[0.02] p-3 rounded-xl border border-white/5">
+            <p className="text-xs leading-relaxed text-[#C0CEE0] bg-white/[0.02] p-3 rounded-xl border-none">
               {game.sinopsis}
             </p>
           </div>
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+        <div className="flex items-center justify-end gap-3 pt-4 border-none">
           <Button
             variant="danger"
             size="sm"

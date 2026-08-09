@@ -98,7 +98,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
   }, []);
 
   return (
-    <div className="w-full max-w-5xl mx-auto pt-4 pb-6 px-5 md:pt-6 md:pb-8 md:px-10 rounded-3xl bg-[#0B101B]/90 backdrop-blur-md shadow-[0_15px_40px_rgba(0,0,0,0.8)] text-[#E0E6ED] font-sans animate-fadeIn my-2 md:my-4 relative border-none">
+    <div className="w-full max-w-5xl mx-auto pt-4 pb-6 px-5 md:pt-6 md:pb-8 md:px-10 rounded-3xl bg-[#070D18]/50 backdrop-blur-2xl border-none shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-[#E0E6ED] font-sans animate-fadeIn my-2 md:my-4 relative">
       {/* Minimalist Top-Right Close Button X */}
       <button
         onClick={onBack}
@@ -114,7 +114,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
         <div className="lg:col-span-5 flex flex-col items-center gap-5 w-full">
           {/* Pure Static Clean 2D Cover Image with Subtle Halo + Dailymotion Video Swap */}
           <div
-            className="relative w-full max-w-[320px] aspect-[3/4] flex justify-center items-center group my-1 cursor-pointer rounded-xl overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.85)] border border-slate-800/60"
+            className="relative w-full max-w-[320px] aspect-[3/4] flex justify-center items-center group my-1 cursor-pointer rounded-xl overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.85)] border-none"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
@@ -226,17 +226,17 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
           {/* Clean Vertical Specs List - Compacted Vertical Spacing */}
           <div className="flex flex-col mb-4">
             {/* CÓDIGO ÚNICO / SERIAL */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 CÓDIGO ÚNICO / SERIAL
               </span>
-              <span className="font-mono text-xs font-bold text-[#00E5FF] bg-[#00E5FF]/10 px-2 py-0.5 rounded border border-[#00E5FF]/30">
+              <span className="font-mono text-xs font-bold text-[#00E5FF] bg-[#00E5FF]/10 px-2 py-0.5 rounded border-none">
                 {game.codigoJuego || game.id}
               </span>
             </div>
 
             {/* GÉNERO */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 GÉNERO
               </span>
@@ -246,7 +246,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             </div>
 
             {/* REGIÓN */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 REGIÓN
               </span>
@@ -256,7 +256,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             </div>
 
             {/* IDIOMA */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 IDIOMA
               </span>
@@ -264,7 +264,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             </div>
 
             {/* ESTADO DE FUNCIONAMIENTO */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 ESTADO DE FUNCIONAMIENTO
               </span>
@@ -282,7 +282,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             </div>
 
             {/* TIPO DE CAJA FÍSICA */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 TIPO DE CAJA FÍSICA
               </span>
@@ -290,7 +290,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             </div>
 
             {/* ESTADO DE CARÁTULA IMPRESA */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 ESTADO DE CARÁTULA IMPRESA
               </span>
@@ -300,7 +300,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             </div>
 
             {/* ETIQUETA DVD */}
-            <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+            <div className="flex items-center justify-between py-1.5 border-none">
               <span className="font-bold text-white text-xs tracking-wider uppercase">
                 ETIQUETA DVD
               </span>
@@ -309,7 +309,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
 
             {/* CONTEO DE COPIAS (solo si tiene 2 o más copias) */}
             {game.copias && game.copias > 1 ? (
-              <div className="flex items-center justify-between py-1.5 border-b border-slate-800/70">
+              <div className="flex items-center justify-between py-1.5 border-none">
                 <span className="font-bold text-white text-xs tracking-wider uppercase">
                   CONTEO DE COPIAS
                 </span>

@@ -9,7 +9,8 @@ import { GameDetailView } from './components/catalog/GameDetailView';
 import { EditGameModal } from './components/modals/EditGameModal';
 import { AddGameModal } from './components/modals/AddGameModal';
 import type { GameItem } from './types/catalog';
-import { X, Filter } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
+import { BottomNavMobile } from './components/layout/BottomNavMobile';
 import Aurora from './components/ui/Aurora';
 
 const CatalogMain: React.FC = () => {
@@ -72,17 +73,13 @@ const CatalogMain: React.FC = () => {
           onToggleMobileFilters={() => setIsMobileFiltersOpen((prev) => !prev)}
           onLogoClick={handleLogoClick}
           totalGames={metrics.total}
+          selectedGenre={selectedGenre}
+          onSelectGenre={(g) => {
+            setSelectedGenre(g);
+            if (selectedGameForDetail) setSelectedGameForDetail(null);
+          }}
         />
       </div>
-
-      {/* Mobile Horizontal Genre Bar */}
-      <GenreChipsMobile
-        selectedGenre={selectedGenre}
-        onSelectGenre={(g) => {
-          setSelectedGenre(g);
-          if (selectedGameForDetail) setSelectedGameForDetail(null);
-        }}
-      />
 
       {/* Main Container Layout */}
       <div className="flex flex-1 relative">
@@ -105,45 +102,81 @@ const CatalogMain: React.FC = () => {
           />
         </div>
 
-        {/* Mobile Slide-over Filters Drawer */}
+        {/* Mobile Filter Floating Popover Card (Game Status Filters) */}
         {isMobileFiltersOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex justify-end">
-            <div className="w-4/5 max-w-xs bg-[#0F1420] h-full p-5 overflow-y-auto flex flex-col border-l border-white/10">
-              <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
-                <h3 className="font-bold text-white flex items-center gap-2">
-                  <Filter size={16} className="text-[#00E5FF]" /> Filtros del Catálogo
-                </h3>
+          <>
+            <div
+              className="lg:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs"
+              onClick={() => setIsMobileFiltersOpen(false)}
+            />
+            <div className="lg:hidden fixed bottom-20 left-4 right-20 max-w-xs mx-auto z-50 bg-[#001A38]/80 backdrop-blur-xl border-none rounded-2xl p-4 animate-slideUp text-slate-200 shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
+              <div className="flex items-center justify-between pb-3 mb-3 border-none">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <Filter size={14} className="text-[#00E5FF]" /> Filtrar Catálogo Por Estado
+                </span>
                 <button
                   onClick={() => setIsMobileFiltersOpen(false)}
-                  className="p-1 rounded-lg text-[#8A99AD] hover:text-white"
+                  className="p-1 text-slate-400 hover:text-white"
                 >
-                  <X size={20} />
+                  <X size={16} />
                 </button>
               </div>
 
-              <SidebarDesktop
-                selectedGenre={selectedGenre}
-                onSelectGenre={(g) => {
-                  setSelectedGenre(g);
-                  if (selectedGameForDetail) setSelectedGameForDetail(null);
+              {/* Status Filter Options */}
+              <div className="space-y-1 mb-2">
+                {[
+                  { state: 'Todos', label: 'Todos los estados', dot: 'bg-cyan-400', count: metrics.total },
+                  { state: 'Funciona', label: 'Funciona', dot: 'bg-emerald-400', count: metrics.funciona },
+                  { state: 'No Funciona', label: 'No Funciona', dot: 'bg-rose-500', count: metrics.noFunciona },
+                  { state: 'Sin Probar', label: 'Sin Probar', dot: 'bg-amber-400', count: metrics.sinProbar },
+                ].map((item) => (
+                  <button
+                    key={item.state}
+                    onClick={() => {
+                      setSelectedState(item.state as any);
+                      if (selectedGameForDetail) setSelectedGameForDetail(null);
+                      setIsMobileFiltersOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-3 rounded-xl text-xs transition-colors border-none ${
+                      selectedState === item.state && !faltaCaratulaOnly
+                        ? 'bg-[#00E5FF]/10 text-[#00E5FF] font-bold'
+                        : 'text-slate-300 hover:bg-white/5 font-medium'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className={`w-2.5 h-2.5 rounded-full ${item.dot}`} />
+                      <span>{item.label}</span>
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-400">
+                      {item.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Toggle for Falta Carátula */}
+              <button
+                onClick={() => {
+                  setFaltaCaratulaOnly((prev) => !prev);
                   setIsMobileFiltersOpen(false);
                 }}
-                selectedState={selectedState}
-                onSelectState={(s) => {
-                  setSelectedState(s);
-                  if (selectedGameForDetail) setSelectedGameForDetail(null);
-                  setIsMobileFiltersOpen(false);
-                }}
-                faltaCaratulaOnly={faltaCaratulaOnly}
-                onToggleFaltaCaratula={() => setFaltaCaratulaOnly((prev) => !prev)}
-                metrics={metrics}
-              />
+                className={`w-full flex items-center justify-between p-3 rounded-xl text-xs transition-colors border-none ${
+                  faltaCaratulaOnly
+                    ? 'bg-amber-500/10 text-amber-300 font-bold'
+                    : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                <span>Solo Carátulas Faltantes</span>
+                <span className="text-[11px] font-mono text-amber-400 font-bold">
+                  {metrics.faltaCaratula}
+                </span>
+              </button>
             </div>
-          </div>
+          </>
         )}
 
         {/* Main Catalog View Area */}
-        <main className="flex-1 min-w-0 pb-12">
+        <main className="flex-1 min-w-0 pb-20 lg:pb-12">
           {viewMode === 'grid' ? (
             <GameGridContainer
               games={filteredGames}
@@ -160,10 +193,20 @@ const CatalogMain: React.FC = () => {
         </main>
       </div>
 
+      {/* Mobile Bottom Navigation & Floating FAB Button */}
+      <BottomNavMobile
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        onToggleMobileFilters={() => setIsMobileFiltersOpen((prev) => !prev)}
+        onOpenAddModal={() => setIsAddModalOpen(true)}
+      />
+
       {/* Glassmorphic Overlay Projection for Game Detail View */}
       {selectedGameForDetail && (
         <div
-          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md overflow-y-auto p-4 md:p-8 flex justify-center items-start animate-fadeIn"
+          className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm overflow-y-auto p-4 md:p-8 flex justify-center items-start animate-fadeIn"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedGameForDetail(null);

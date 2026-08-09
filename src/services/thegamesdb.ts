@@ -82,7 +82,32 @@ function deriveSerialAndRegion(gameId: number, title: string): { serialCode: str
   };
 }
 
-const searchCache = new Map<string, TheGamesDBResult[]>();
+const CACHE_KEY = 'ps2_vault_thegamesdb_cache';
+
+function getPersistentCache(): Map<string, TheGamesDBResult[]> {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return new Map(Object.entries(parsed));
+    }
+  } catch {
+    // fallback
+  }
+  return new Map();
+}
+
+const searchCache = getPersistentCache();
+
+function saveToCache(queryKey: string, results: TheGamesDBResult[]) {
+  searchCache.set(queryKey, results);
+  try {
+    const obj = Object.fromEntries(searchCache.entries());
+    localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
+  } catch {
+    // ignore quota error
+  }
+}
 
 export async function searchGamesTheGamesDB(query: string): Promise<TheGamesDBResult[]> {
   const cleanQuery = query ? query.trim().toLowerCase() : '';
@@ -96,7 +121,8 @@ export async function searchGamesTheGamesDB(query: string): Promise<TheGamesDBRe
   try {
     const proxyUrl = `/api/search-games?name=${encodeURIComponent(query)}`;
     const proxyRes = await fetch(proxyUrl);
-    if (proxyRes.ok) {
+    const contentType = proxyRes.headers.get('content-type') || '';
+    if (proxyRes.ok && contentType.includes('application/json')) {
       const data = await proxyRes.json();
       if (data && Array.isArray(data.games) && data.games.length > 0) {
         const { games, genresData = {}, coversMap = {} } = data;
@@ -119,7 +145,7 @@ export async function searchGamesTheGamesDB(query: string): Promise<TheGamesDBRe
             region,
           };
         });
-        searchCache.set(cleanQuery, results);
+        saveToCache(cleanQuery, results);
         return results;
       }
     }
@@ -127,9 +153,11 @@ export async function searchGamesTheGamesDB(query: string): Promise<TheGamesDBRe
     console.warn('Proxy fetch failed or running locally without Vercel API, falling back to direct request:', proxyErr);
   }
 
-  // 2. Direct Fallback Request (for local dev or direct access)
+  // 2. Direct Fallback Request (for local dev using Vite proxy or direct production)
   try {
-    const url = `${BASE_URL}/Games/ByGameName?apikey=${API_KEY}&name=${encodeURIComponent(query)}&filter%5Bplatform%5D=11&include=boxart&fields=overview%2Cgenres`;
+    const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const apiEndpoint = isLocalhost ? '/api/thegamesdb' : BASE_URL;
+    const url = `${apiEndpoint}/Games/ByGameName?apikey=${API_KEY}&name=${encodeURIComponent(query)}&filter%5Bplatform%5D=11&include=boxart&fields=overview%2Cgenres`;
     const res = await fetch(url);
     if (!res.ok) return [];
 
@@ -175,7 +203,7 @@ export async function searchGamesTheGamesDB(query: string): Promise<TheGamesDBRe
         region,
       };
     });
-    searchCache.set(cleanQuery, results);
+    saveToCache(cleanQuery, results);
     return results;
   } catch (err) {
     console.error('Error searching TheGamesDB:', err);
