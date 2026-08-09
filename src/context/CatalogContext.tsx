@@ -31,6 +31,7 @@ interface CatalogContextType {
   isAddModalOpen: boolean;
   setIsAddModalOpen: (open: boolean) => void;
   metrics: CatalogMetrics;
+  genreCounts: Record<string, number>;
   isLoadingCloud: boolean;
   currentPage: number;
   setCurrentPage: (page: number) => void;
@@ -167,6 +168,16 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [games]);
 
+  const genreCounts: Record<string, number> = useMemo(() => {
+    const counts: Record<string, number> = {};
+    games.forEach((g) => {
+      if (g.genero) {
+        counts[g.genero] = (counts[g.genero] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [games]);
+
   const filteredGames = useMemo(() => {
     const list = games.filter((game) => {
       const query = searchQuery.toLowerCase().trim();
@@ -301,6 +312,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         isAddModalOpen,
         setIsAddModalOpen,
         metrics,
+        genreCounts,
         isLoadingCloud,
         currentPage,
         setCurrentPage,

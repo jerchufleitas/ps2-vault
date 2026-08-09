@@ -4,7 +4,7 @@ import { GENRES_OFICIALES, TIPOS_CAJA, ESTADOS_FUNCIONAMIENTO, REGIONES, IDIOMAS
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
-import { searchGamesTheGamesDB, type TheGamesDBResult } from '../../services/thegamesdb';
+import { searchGamesTheGamesDB, type TheGamesDBResult, mapGenre } from '../../services/thegamesdb';
 
 interface AddGameModalProps {
   isOpen: boolean;
@@ -15,6 +15,7 @@ interface AddGameModalProps {
 export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onAdd }) => {
   const [titulo, setTitulo] = useState('');
   const [genero, setGenero] = useState<GenreType>('Acción');
+  const [isGenreManuallySet, setIsGenreManuallySet] = useState(false);
   const [tipoCaja, setTipoCaja] = useState<TipoCajaFisica>('Caja DVD');
   const [estado, setEstado] = useState<FuncionamientoState>('Funciona');
   const [region, setRegion] = useState<RegionType>('NTSC-U');
@@ -42,6 +43,12 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       return;
     }
 
+    // If genre wasn't explicitly chosen by user, dynamically detect from title keywords
+    if (!isGenreManuallySet) {
+      const autoGenre = mapGenre('', titulo);
+      setGenero(autoGenre);
+    }
+
     const timer = setTimeout(async () => {
       setIsSearching(true);
       const results = await searchGamesTheGamesDB(titulo);
@@ -51,7 +58,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [titulo]);
+  }, [titulo, isGenreManuallySet]);
 
   // Reset form whenever modal opens
   useEffect(() => {
@@ -59,6 +66,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       setTitulo('');
       setCodigoJuego('');
       setGenero('Acción');
+      setIsGenreManuallySet(false);
       setTipoCaja('Caja DVD');
       setEstado('Funciona');
       setRegion('NTSC-U');
@@ -92,7 +100,10 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
   const handleSelectSearchResult = (result: TheGamesDBResult) => {
     setTitulo(result.game_title);
     if (result.serialCode) setCodigoJuego(result.serialCode);
-    if (result.genre) setGenero(result.genre);
+    if (result.genre) {
+      setGenero(result.genre);
+      setIsGenreManuallySet(true);
+    }
     if (result.region) setRegion(result.region);
     if (result.overview) setSinopsis(result.overview);
     if (result.coverUrl && result.coverUrl !== '/ps2-cover-placeholder.png') {
@@ -105,10 +116,12 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
     e.preventDefault();
     if (!titulo.trim()) return;
 
+    const resolvedGenre = isGenreManuallySet ? genero : mapGenre('', titulo.trim());
+
     onAdd({
       titulo: titulo.trim(),
       codigoJuego: codigoJuego.trim() || undefined,
-      genero,
+      genero: resolvedGenre,
       tipoCaja,
       estado,
       region,
@@ -226,7 +239,10 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
             </label>
             <select
               value={genero}
-              onChange={(e) => setGenero(e.target.value as GenreType)}
+              onChange={(e) => {
+                setGenero(e.target.value as GenreType);
+                setIsGenreManuallySet(true);
+              }}
               className="w-full bg-[#121824] border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#0070D1]"
             >
               {GENRES_OFICIALES.map((g) => (

@@ -51,6 +51,8 @@ export const TopNav: React.FC<TopNavProps> = ({
     addSearchHistory,
     removeSearchHistoryItem,
     clearSearchHistory,
+    genreCounts,
+    metrics,
   } = useCatalog();
 
   const handleSearchIconClick = () => {
@@ -103,28 +105,50 @@ export const TopNav: React.FC<TopNavProps> = ({
         >
           <button
             onClick={() => onSelectGenre?.('Todos')}
-            className={`px-2 py-1 text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 ${
+            className={`px-2 py-1 text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 flex items-center gap-1.5 ${
               selectedGenre === 'Todos'
                 ? 'text-[#00E5FF] font-bold drop-shadow-[0_0_8px_rgba(0,229,255,0.8)]'
                 : 'text-slate-300 font-medium hover:text-white'
             }`}
           >
-            Todos
-          </button>
-
-          {GENRES_OFICIALES.map((genre) => (
-            <button
-              key={genre}
-              onClick={() => onSelectGenre?.(genre)}
-              className={`px-2 py-1 text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 ${
-                selectedGenre === genre
-                  ? 'text-[#00E5FF] font-bold drop-shadow-[0_0_8px_rgba(0,229,255,0.8)]'
-                  : 'text-slate-300 font-medium hover:text-white'
+            <span>Todos</span>
+            <span
+              className={`text-[10px] font-mono px-1 py-0.2 rounded ${
+                selectedGenre === 'Todos'
+                  ? 'bg-[#00E5FF]/25 text-[#00E5FF] font-bold'
+                  : 'bg-white/10 text-slate-400'
               }`}
             >
-              {genre}
-            </button>
-          ))}
+              {metrics.total}
+            </span>
+          </button>
+
+          {GENRES_OFICIALES.map((genre) => {
+            const count = genreCounts[genre] || 0;
+            const isSelected = selectedGenre === genre;
+            return (
+              <button
+                key={genre}
+                onClick={() => onSelectGenre?.(genre)}
+                className={`px-2 py-1 text-xs whitespace-nowrap transition-all cursor-pointer flex-shrink-0 flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'text-[#00E5FF] font-bold drop-shadow-[0_0_8px_rgba(0,229,255,0.8)]'
+                    : 'text-slate-300 font-medium hover:text-white'
+                }`}
+              >
+                <span>{genre}</span>
+                <span
+                  className={`text-[10px] font-mono px-1 py-0.2 rounded ${
+                    isSelected
+                      ? 'bg-[#00E5FF]/25 text-[#00E5FF] font-bold'
+                      : 'bg-white/10 text-slate-400'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

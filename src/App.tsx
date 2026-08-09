@@ -32,6 +32,7 @@ const CatalogMain: React.FC = () => {
     isAddModalOpen,
     setIsAddModalOpen,
     metrics,
+    genreCounts,
     addGame,
     updateGame,
     deleteGame,
@@ -97,6 +98,7 @@ const CatalogMain: React.FC = () => {
             faltaCaratulaOnly={faltaCaratulaOnly}
             onToggleFaltaCaratula={() => setFaltaCaratulaOnly((prev) => !prev)}
             metrics={metrics}
+            genreCounts={genreCounts}
           />
         </div>
 

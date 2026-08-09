@@ -15,13 +15,22 @@ export interface TheGamesDBResult {
 }
 
 const GENRE_MAPPING: Record<string, GenreType> = {
-  'action': 'Acción',
-  'adventure': 'Aventura',
+  'platform': 'Plataformas',
+  'platformer': 'Plataformas',
+  'beat \'em up': "Beat 'em up",
+  'beat em up': "Beat 'em up",
+  'hack and slash': "Beat 'em up",
   'fighting': 'Lucha',
-  'role-playing': 'Aventura',
-  'rpg': 'Aventura',
+  'brawler': 'Lucha',
+  'martial arts': 'Lucha',
+  'first-person shooter': 'Shooter',
+  'third-person shooter': 'Shooter',
+  'tactical shooter': 'Shooter',
+  'shooter': 'Shooter',
+  'fps': 'Shooter',
   'racing': 'Carreras',
   'driving': 'Carreras',
+  'motocross': 'Carreras',
   'sports': 'Deportes',
   'sport': 'Deportes',
   'soccer': 'Deportes',
@@ -29,33 +38,82 @@ const GENRE_MAPPING: Record<string, GenreType> = {
   'basketball': 'Deportes',
   'baseball': 'Deportes',
   'tennis': 'Deportes',
-  'strategy': 'Estrategia',
-  'shooter': 'Shooter',
+  'skateboarding': 'Deportes',
+  'golf': 'Deportes',
+  'boxing': 'Deportes',
+  'wrestling': 'Deportes',
   'horror': 'Terror',
   'survival horror': 'Terror',
-  'platform': 'Aventura',
-  'simulation': 'Arcade',
+  'disney': 'Disney',
+  'movie': 'Películas',
+  'film': 'Películas',
+  'cinematic': 'Películas',
+  'kids': 'Infantiles',
+  'children': 'Infantiles',
+  'family': 'Infantiles',
+  'flight': 'Aviones',
+  'aviation': 'Aviones',
+  'air': 'Aviones',
+  'strategy': 'Estrategia',
+  'tactics': 'Estrategia',
+  'turn-based': 'Estrategia',
+  'arcade': 'Arcade',
   'music': 'Arcade',
   'rhythm': 'Arcade',
   'puzzle': 'Arcade',
   'party': 'Arcade',
+  'simulation': 'Arcade',
+  'role-playing': 'Aventura',
+  'rpg': 'Aventura',
+  'adventure': 'Aventura',
+  'action': 'Acción',
 };
 
-function mapGenre(genreName: string, title: string = ''): GenreType {
+export function mapGenre(genreName: string, title: string = ''): GenreType {
   const lowerTitle = title.toLowerCase();
-  
+
   // Title-based smart fallback for common PS2 titles
-  if (/\b(fifa|pes|pro evolution|nba|nfl|wwe|smackdown|nhl|mlb|tennis|skate|tony hawk|tiger woods|madden|fifa street)\b/.test(lowerTitle)) {
+  if (/\b(crash|spyro|ratchet|jak|sly|rayman|sonic|klonoa|ape escape|tak|spongebob|bob esponja|ty the tasmanian|pac-man|pacman|pitfall|psychonauts)\b/.test(lowerTitle)) {
+    return 'Plataformas';
+  }
+  if (/\b(god of war|devil may cry|god hand|urban reign|the warriors|dynasty warriors|samurai warriors|yakuza|shinobi|nightshade|viewtiful joe|castlevania|tmnt|tortugas ninja)\b/.test(lowerTitle)) {
+    return "Beat 'em up";
+  }
+  if (/\b(call of duty|medal of honor|black|killzone|timesplitters|battlefield|sniper|socom|red faction|area 51|swat|ghost recon|rainbow six|doom|quake|half-life|half life|halo)\b/.test(lowerTitle)) {
+    return 'Shooter';
+  }
+  if (/\b(fifa|pes|pro evolution|nba|nfl|wwe|smackdown|raw|nhl|mlb|tennis|skate|tony hawk|tiger woods|madden|fifa street|nba street|virtua tennis|top spin|surf|golf|boxing|fight night)\b/.test(lowerTitle)) {
     return 'Deportes';
   }
-  if (/\b(need for speed|burnout|gran turismo|colin mcrae|nascar|f1|formula 1|midnight club|outrun|wrc)\b/.test(lowerTitle)) {
+  if (/\b(need for speed|nfs|burnout|gran turismo|colin mcrae|nascar|f1|formula 1|midnight club|outrun|wrc|flatout|juiced|auto modellista|ridge racer|test drive|motorstorm|toca|atv)\b/.test(lowerTitle)) {
     return 'Carreras';
   }
-  if (/\b(resident evil|silent hill|fatal frame|obscure|kuon|manhunt|haunting ground|clock tower|siren|cold fear|suffering)\b/.test(lowerTitle)) {
+  if (/\b(resident evil|silent hill|fatal frame|project zero|obscure|kuon|manhunt|haunting ground|clock tower|siren|forbidden siren|cold fear|suffering|rule of rose|evil dead|alone in the dark)\b/.test(lowerTitle)) {
     return 'Terror';
   }
-  if (/\b(tektken|street fighter|mortal kombat|soulcalibur|dragon ball|naruto|guilty gear|king of fighters|virtua fighter)\b/.test(lowerTitle)) {
+  if (/\b(tekken|street fighter|mortal kombat|soulcalibur|soul calibur|dragon ball|naruto|guilty gear|king of fighters|virtua fighter|dead or alive|bloody roar|def jam|dbz)\b/.test(lowerTitle)) {
     return 'Lucha';
+  }
+  if (/\b(disney|pixar|kingdom hearts|toy story|monsters inc|finding nemo|buscando a nemo|cars|incredibles|increibles|lion king|rey leon|aladdin|tarzan|mickey|donald|goofy|lilo|wall-e|ratatouille)\b/.test(lowerTitle)) {
+    return 'Disney';
+  }
+  if (/\b(harry potter|lord of the rings|señor de los anillos|spider-man|spiderman|batman|matrix|star wars|transformers|shrek|pirates of the caribbean|piratas del caribe|indiana jones|james bond|007|godfather|padrino|scarface|catwoman|hulk|iron man|x-men)\b/.test(lowerTitle)) {
+    return 'Películas';
+  }
+  if (/\b(ace combat|heroes of the pacific|air conflicts|sky odyssey|heatseeker|blazing angels|secret weapons|top gun)\b/.test(lowerTitle)) {
+    return 'Aviones';
+  }
+  if (/\b(worms|disgaea|command & conquer|starcraft|dynasty tactics|romance of the three kingdoms)\b/.test(lowerTitle)) {
+    return 'Estrategia';
+  }
+  if (/\b(barbie|dora|diego|bratz|doraemon|lego|peppa|nicktoons)\b/.test(lowerTitle)) {
+    return 'Infantiles';
+  }
+  if (/\b(guitar hero|rock band|singstar|dance dance revolution|ddr|taiko|space invaders|namco museum|pinball|tetris|bust-a-move)\b/.test(lowerTitle)) {
+    return 'Arcade';
+  }
+  if (/\b(tomb raider|ico|shadow of the colossus|okami|prince of persia|beyond good and evil|final fantasy|dragon quest|persona|suikoden|tales of|xenosaga|star ocean|valkyrie profile)\b/.test(lowerTitle)) {
+    return 'Aventura';
   }
 
   const lowerGenre = genreName.toLowerCase();

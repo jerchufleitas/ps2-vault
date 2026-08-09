@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { GENRES_OFICIALES } from '../../constants/catalog';
 import type { GenreType, FuncionamientoState, CatalogMetrics } from '../../types/catalog';
 import {
@@ -31,6 +31,7 @@ interface SidebarDesktopProps {
   faltaCaratulaOnly: boolean;
   onToggleFaltaCaratula: () => void;
   metrics: CatalogMetrics;
+  genreCounts?: Record<string, number>;
 }
 
 const getGenreIcon = (genre: string) => {
@@ -76,8 +77,13 @@ export const SidebarDesktop: React.FC<SidebarDesktopProps> = ({
   faltaCaratulaOnly,
   onToggleFaltaCaratula,
   metrics,
+  genreCounts = {},
 }) => {
   const isAllActive = selectedGenre === 'Todos' && selectedState === 'Todos' && !faltaCaratulaOnly;
+
+  const sortedGenres = useMemo(() => {
+    return [...GENRES_OFICIALES].sort((a, b) => a.localeCompare(b, 'es'));
+  }, []);
 
   return (
     <aside className="w-60 flex-shrink-0 flex flex-col gap-4 px-4 pt-1 pb-4 bg-transparent min-h-[calc(100vh-50px)] select-none text-slate-300">
@@ -189,24 +195,34 @@ export const SidebarDesktop: React.FC<SidebarDesktopProps> = ({
           GÉNEROS
         </h2>
 
-        {/* Genres List - Full 14 Genres without Scrollbar */}
+        {/* Genres List - Sorted Alphabetically with Inline Counter */}
         <div className="space-y-0.5">
-          {GENRES_OFICIALES.map((genre) => {
+          {sortedGenres.map((genre) => {
             const isSelected = selectedGenre === genre;
+            const count = genreCounts[genre] || 0;
             return (
               <button
                 key={genre}
                 onClick={() => onSelectGenre(isSelected ? 'Todos' : genre)}
-                className={`w-full flex items-center justify-start gap-2.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-start gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer group ${
                   isSelected
                     ? 'bg-white/10 text-cyan-400 font-bold'
                     : 'text-slate-400 hover:bg-white/5 hover:text-white font-medium'
                 }`}
               >
-                <span className={isSelected ? 'text-[#00E5FF]' : 'text-slate-500'}>
+                <span className={isSelected ? 'text-[#00E5FF]' : 'text-slate-500 group-hover:text-slate-300'}>
                   {getGenreIcon(genre)}
                 </span>
                 <span>{genre}</span>
+                <span
+                  className={`text-[11px] font-mono transition-colors ${
+                    isSelected
+                      ? 'text-[#00E5FF] font-bold'
+                      : 'text-slate-500 group-hover:text-slate-400'
+                  }`}
+                >
+                  ({count})
+                </span>
               </button>
             );
           })}
