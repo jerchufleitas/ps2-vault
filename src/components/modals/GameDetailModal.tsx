@@ -4,7 +4,7 @@ import { Modal } from '../ui/Modal';
 import { StatusDot } from '../ui/StatusDot';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { Pencil, Trash2, HardDrive, Globe, Calendar, ImageOff, Box } from 'lucide-react';
+import { Pencil, Trash2, Globe, Calendar, ImageOff, Box } from 'lucide-react';
 
 interface GameDetailModalProps {
   game: GameItem | null;

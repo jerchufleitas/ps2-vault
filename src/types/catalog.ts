@@ -2,6 +2,7 @@ export type GenreType =
   | 'Acción'
   | "Beat 'em up"
   | 'Aventura'
+  | 'Plataformas'
   | 'Shooter'
   | 'Deportes'
   | 'Carreras'
@@ -38,6 +39,7 @@ export interface GameItem {
   linkIso?: string;
   linkCaratula?: string;
   youtubeGameplayUrl?: string;
+  created_at?: string;
 }
 
 export type ViewMode = 'grid' | 'list';

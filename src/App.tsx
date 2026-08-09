@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { CatalogProvider, useCatalog } from './context/CatalogContext';
 import { TopNav } from './components/layout/TopNav';
 import { SidebarDesktop } from './components/layout/SidebarDesktop';
-import { GenreChipsMobile } from './components/layout/GenreChipsMobile';
 import { GameGridContainer } from './components/catalog/GameGridContainer';
 import { GameListView } from './components/catalog/GameListView';
 import { GameDetailView } from './components/catalog/GameDetailView';
@@ -70,7 +69,6 @@ const CatalogMain: React.FC = () => {
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           onOpenAddModal={() => setIsAddModalOpen(true)}
-          onToggleMobileFilters={() => setIsMobileFiltersOpen((prev) => !prev)}
           onLogoClick={handleLogoClick}
           totalGames={metrics.total}
           selectedGenre={selectedGenre}

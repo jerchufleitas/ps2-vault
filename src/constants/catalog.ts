@@ -4,6 +4,7 @@ export const GENRES_OFICIALES: GenreType[] = [
   'Acción',
   "Beat 'em up",
   'Aventura',
+  'Plataformas',
   'Shooter',
   'Deportes',
   'Carreras',

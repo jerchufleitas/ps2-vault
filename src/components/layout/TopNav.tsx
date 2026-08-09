@@ -3,7 +3,6 @@ import {
   Search,
   LayoutGrid,
   List,
-  Filter,
   Plus,
   SlidersHorizontal,
   ArrowUpDown,
@@ -21,7 +20,6 @@ interface TopNavProps {
   onSearchChange: (query: string) => void;
   viewMode: 'grid' | 'list';
   onViewModeChange: (mode: 'grid' | 'list') => void;
-  onToggleMobileFilters: () => void;
   onOpenAddModal: () => void;
   onLogoClick?: () => void;
   totalGames?: number;
@@ -34,7 +32,6 @@ export const TopNav: React.FC<TopNavProps> = ({
   onSearchChange,
   viewMode,
   onViewModeChange,
-  onToggleMobileFilters,
   onOpenAddModal,
   onLogoClick,
   selectedGenre = 'Todos',

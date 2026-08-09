@@ -34,20 +34,6 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const handleManualSearch = async () => {
-    if (!titulo || titulo.trim().length < 2) {
-      setSearchResults([]);
-      setShowDropdown(false);
-      return;
-    }
-
-    setIsSearching(true);
-    const results = await searchGamesTheGamesDB(titulo);
-    setSearchResults(results);
-    setIsSearching(false);
-    setShowDropdown(results.length > 0);
-  };
-
   // Live autocomplete effect while typing (with 500ms debounce & persistent cache)
   useEffect(() => {
     if (!titulo || titulo.trim().length < 3) {
