@@ -30,6 +30,7 @@ interface SupabaseGameRow {
   copias?: number;
   codigojuego?: string;
   codigoJuego?: string;
+  created_at?: string;
 }
 
 function mapRowToGameItem(row: SupabaseGameRow): GameItem {
@@ -60,6 +61,7 @@ function mapRowToGameItem(row: SupabaseGameRow): GameItem {
     etiquetaDvd: typeof row.etiquetadvd === 'boolean' ? row.etiquetadvd : typeof row.etiquetaDvd === 'boolean' ? row.etiquetaDvd : false,
     copias: row.copias ?? 1,
     codigoJuego: codigoJuego || undefined,
+    created_at: row.created_at || (row as any).created_at || undefined,
   };
 }
 
@@ -83,6 +85,7 @@ function mapGameItemToRow(game: GameItem): SupabaseGameRow {
     sinopsis: sinopsis || null,
     etiquetadvd: game.etiquetaDvd,
     copias: game.copias || 1,
+    created_at: game.created_at || new Date().toISOString(),
   };
 }
 
@@ -91,7 +94,7 @@ export async function fetchGamesFromSupabase(): Promise<GameItem[]> {
     const { data, error } = await supabase
       .from('games')
       .select('*')
-      .order('titulo', { ascending: true });
+      .order('created_at', { ascending: false, nullsFirst: false });
 
     if (error) {
       console.error('Error fetching games from Supabase:', error);

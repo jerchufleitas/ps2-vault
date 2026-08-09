@@ -87,7 +87,19 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [selectedGenre, setSelectedGenre] = useState<GenreType | 'Todos'>('Todos');
   const [selectedState, setSelectedState] = useState<FuncionamientoState | 'Todos'>('Todos');
   const [faltaCaratulaOnly, setFaltaCaratulaOnly] = useState(false);
-  const [sortOption, setSortOption] = useState<SortOption>('recientes');
+  const [sortOption, setSortOption] = useState<SortOption>(() => {
+    try {
+      const saved = localStorage.getItem('ps2_vault_sort_option');
+      return (saved as SortOption) || 'recientes';
+    } catch {
+      return 'recientes';
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('ps2_vault_sort_option', sortOption);
+  }, [sortOption]);
+
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [gridColumns, setGridColumns] = useState<number>(5);
 
