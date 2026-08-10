@@ -53,9 +53,9 @@ export const extractYouTubeId = (urlOrId?: string): string | null => {
 };
 
 export const getYouTubeEmbedUrlForGame = (game: GameItem): string => {
-  let videoId = extractYouTubeId(game.youtubeGameplayUrl);
+  let videoId: string | null = null;
 
-  if (!videoId && game.titulo) {
+  if (game.titulo) {
     const cleanTitle = game.titulo.toLowerCase().trim();
     for (const key in PS2_GAMEPLAY_MAP) {
       if (cleanTitle.includes(key)) {

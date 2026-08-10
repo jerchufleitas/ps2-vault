@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal } from '../ui/Modal';
-import { Keyboard, Command, CornerDownLeft } from 'lucide-react';
+import { Keyboard } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
 
 interface HotkeysHelpModalProps {

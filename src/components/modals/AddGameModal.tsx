@@ -24,8 +24,6 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
   const [imagen, setImagen] = useState('');
   const [linkIso, setLinkIso] = useState('');
   const [linkCaratula, setLinkCaratula] = useState('');
-  const [youtubeGameplayUrl, setYoutubeGameplayUrl] = useState('');
-  const [capturas, setCapturas] = useState('');
   const [faltaCaratula, setFaltaCaratula] = useState(true);
   const [etiquetaDvd, setEtiquetaDvd] = useState(false);
   const [sinopsis, setSinopsis] = useState('');
@@ -55,7 +53,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       const results = await searchGamesTheGamesDB(titulo);
       setSearchResults(results);
       setIsSearching(false);
-      setShowDropdown(results.length > 0);
+      setShowDropdown(false);
     }, 500);
 
     return () => clearTimeout(timer);
@@ -76,8 +74,6 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       setImagen('');
       setLinkIso('');
       setLinkCaratula('');
-      setYoutubeGameplayUrl('');
-      setCapturas('');
       setFaltaCaratula(true);
       setEtiquetaDvd(false);
       setSinopsis('');
@@ -132,8 +128,6 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       imagen: imagen.trim() || '/ps2-cover-placeholder.png',
       linkIso: linkIso.trim() || undefined,
       linkCaratula: linkCaratula.trim() || undefined,
-      youtubeGameplayUrl: youtubeGameplayUrl.trim() || undefined,
-      capturas: capturas ? capturas.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
       etiquetaDvd,
       sinopsis: sinopsis.trim() || undefined,
     });
@@ -144,7 +138,6 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
     setImagen('');
     setLinkIso('');
     setLinkCaratula('');
-    setYoutubeGameplayUrl('');
     setSinopsis('');
     setIdioma('Español');
     setCopias(1);

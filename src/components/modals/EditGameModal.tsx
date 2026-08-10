@@ -226,30 +226,6 @@ export const EditGameModal: React.FC<EditGameModalProps> = ({
             value={formData.linkCaratula || ''}
             onChange={(e) => setFormData({ ...formData, linkCaratula: e.target.value })}
           />
-
-          <Input
-            label="Link / ID Gameplay YouTube"
-            placeholder="https://youtube.com/... (auto si se deja vacío)"
-            value={formData.youtubeGameplayUrl || ''}
-            onChange={(e) => setFormData({ ...formData, youtubeGameplayUrl: e.target.value })}
-          />
-        </div>
-
-        {/* Capturas Screenshots URLs */}
-        <div>
-          <Input
-            label="URLs de Capturas / Screenshots (separadas por coma)"
-            placeholder="https://img1.png, https://img2.jpg"
-            value={formData.capturas ? formData.capturas.join(', ') : ''}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                capturas: e.target.value
-                  ? e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
-                  : undefined,
-              })
-            }
-          />
         </div>
 
         {/* Explicit NO / SI Button Selectors for Print Status */}
