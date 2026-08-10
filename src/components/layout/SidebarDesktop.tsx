@@ -21,6 +21,9 @@ import {
   Plane,
   BrainCircuit,
   Grid,
+  Download,
+  FileCode,
+  FileSpreadsheet,
 } from 'lucide-react';
 
 interface SidebarDesktopProps {

@@ -7,6 +7,9 @@ import { GameListView } from './components/catalog/GameListView';
 import { GameDetailView } from './components/catalog/GameDetailView';
 import { EditGameModal } from './components/modals/EditGameModal';
 import { AddGameModal } from './components/modals/AddGameModal';
+import { HotkeysHelpModal } from './components/modals/HotkeysHelpModal';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { GameGridSkeleton, GameListSkeleton } from './components/ui/Skeletons';
 import type { GameItem } from './types/catalog';
 import { Filter, X } from 'lucide-react';
 import { BottomNavMobile } from './components/layout/BottomNavMobile';
@@ -33,12 +36,21 @@ const CatalogMain: React.FC = () => {
     setIsAddModalOpen,
     metrics,
     genreCounts,
+    isLoadingCloud,
     addGame,
     updateGame,
     deleteGame,
   } = useCatalog();
 
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [isHotkeysModalOpen, setIsHotkeysModalOpen] = useState(false);
+
+  useKeyboardShortcuts({
+    onToggleHotkeysModal: () => setIsHotkeysModalOpen((prev) => !prev),
+    onFocusSearch: () => {
+      window.dispatchEvent(new CustomEvent('focus-search'));
+    },
+  });
 
   const handleEditClick = (game: GameItem, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -70,6 +82,7 @@ const CatalogMain: React.FC = () => {
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           onOpenAddModal={() => setIsAddModalOpen(true)}
+          onOpenHotkeysModal={() => setIsHotkeysModalOpen(true)}
           onLogoClick={handleLogoClick}
           totalGames={metrics.total}
           selectedGenre={selectedGenre}
@@ -177,7 +190,13 @@ const CatalogMain: React.FC = () => {
 
         {/* Main Catalog View Area */}
         <main className="flex-1 min-w-0 pb-20 lg:pb-12">
-          {viewMode === 'grid' ? (
+          {isLoadingCloud ? (
+            viewMode === 'grid' ? (
+              <GameGridSkeleton count={12} />
+            ) : (
+              <GameListSkeleton count={10} />
+            )
+          ) : viewMode === 'grid' ? (
             <GameGridContainer
               games={filteredGames}
               onSelectGame={setSelectedGameForDetail}
@@ -238,6 +257,11 @@ const CatalogMain: React.FC = () => {
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onAdd={addGame}
+      />
+
+      <HotkeysHelpModal
+        isOpen={isHotkeysModalOpen}
+        onClose={() => setIsHotkeysModalOpen(false)}
       />
     </div>
   );

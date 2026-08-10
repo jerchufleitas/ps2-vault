@@ -5,6 +5,7 @@ import { StatusDot } from '../ui/StatusDot';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Pencil, Trash2, Globe, Calendar, ImageOff, Box } from 'lucide-react';
+import { useCatalog } from '../../context/CatalogContext';
 
 interface GameDetailModalProps {
   game: GameItem | null;
@@ -21,6 +22,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { isReadOnly } = useCatalog();
   if (!game) return null;
 
   return (
@@ -103,34 +105,36 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-none">
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={() => {
-              if (confirm(`¿Eliminar ${game.titulo} del catálogo?`)) {
-                onDelete(game.id);
-                onClose();
-              }
-            }}
-          >
-            <Trash2 size={16} />
-            <span>Eliminar</span>
-          </Button>
+        {/* Action Buttons (Admin Only) */}
+        {!isReadOnly && (
+          <div className="flex items-center justify-end gap-3 pt-4 border-none">
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                if (confirm(`¿Eliminar ${game.titulo} del catálogo?`)) {
+                  onDelete(game.id);
+                  onClose();
+                }
+              }}
+            >
+              <Trash2 size={16} />
+              <span>Eliminar</span>
+            </Button>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              onClose();
-              onEdit(game);
-            }}
-          >
-            <Pencil size={16} />
-            <span>Editar Información</span>
-          </Button>
-        </div>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                onClose();
+                onEdit(game);
+              }}
+            >
+              <Pencil size={16} />
+              <span>Editar Información</span>
+            </Button>
+          </div>
+        )}
       </div>
     </Modal>
   );

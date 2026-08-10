@@ -17,7 +17,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
   onSelectGame,
   onEditGame,
 }) => {
-  const { paginatedGames } = useCatalog();
+  const { paginatedGames, isReadOnly } = useCatalog();
   if (games.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center px-4">
@@ -42,7 +42,7 @@ export const GameListView: React.FC<GameListViewProps> = ({
               <th className="py-3.5 px-4">Caja Física</th>
               <th className="py-3.5 px-4">Región</th>
               <th className="py-3.5 px-4">Estado</th>
-              <th className="py-3.5 px-4 text-right">Acciones</th>
+              {!isReadOnly && <th className="py-3.5 px-4 text-right">Acciones</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -100,15 +100,17 @@ export const GameListView: React.FC<GameListViewProps> = ({
                 </td>
 
                 {/* Actions */}
-                <td className="py-2.5 px-4 text-right">
-                  <button
-                    onClick={(e) => onEditGame(game, e)}
-                    className="p-2 rounded-lg bg-white/5 hover:bg-[#0070D1] text-[#8A99AD] hover:text-white transition-colors"
-                    title="Editar Juego"
-                  >
-                    <Pencil size={15} />
-                  </button>
-                </td>
+                {!isReadOnly && (
+                  <td className="py-2.5 px-4 text-right">
+                    <button
+                      onClick={(e) => onEditGame(game, e)}
+                      className="p-2 rounded-lg bg-white/5 hover:bg-[#0070D1] text-[#8A99AD] hover:text-white transition-colors"
+                      title="Editar Juego"
+                    >
+                      <Pencil size={15} />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -158,13 +160,15 @@ export const GameListView: React.FC<GameListViewProps> = ({
             </div>
 
             {/* Prominent Mobile Edit Pencil Icon (Floating, Borderless) */}
-            <button
-              onClick={(e) => onEditGame(game, e)}
-              className="p-2 text-slate-400 hover:text-[#00E5FF] active:scale-95 transition-colors flex-shrink-0 ml-2 border-none bg-transparent"
-              title="Editar Juego"
-            >
-              <Pencil size={18} />
-            </button>
+            {!isReadOnly && (
+              <button
+                onClick={(e) => onEditGame(game, e)}
+                className="p-2 text-slate-400 hover:text-[#00E5FF] active:scale-95 transition-colors flex-shrink-0 ml-2 border-none bg-transparent"
+                title="Editar Juego"
+              >
+                <Pencil size={18} />
+              </button>
+            )}
           </div>
         ))}
       </div>

@@ -22,8 +22,6 @@ interface SupabaseGameRow {
   imagen: string;
   region?: string;
   idioma?: string;
-  tamaniomb?: number;
-  tamanioMb?: number;
   sinopsis?: string | null;
   etiquetadvd?: boolean;
   etiquetaDvd?: boolean;
@@ -56,7 +54,6 @@ function mapRowToGameItem(row: SupabaseGameRow): GameItem {
     imagen: row.imagen || '/ps2-cover-placeholder.png',
     region: (row.region || 'NTSC-U/C') as any,
     idioma: row.idioma || 'Español',
-    tamanioMb: row.tamaniomb ?? row.tamanioMb ?? 0,
     sinopsis: sinopsis,
     etiquetaDvd: typeof row.etiquetadvd === 'boolean' ? row.etiquetadvd : typeof row.etiquetaDvd === 'boolean' ? row.etiquetaDvd : false,
     copias: row.copias ?? 1,
@@ -81,7 +78,6 @@ function mapGameItemToRow(game: GameItem): SupabaseGameRow {
     imagen: game.imagen,
     region: game.region,
     idioma: game.idioma,
-    tamaniomb: game.tamanioMb,
     sinopsis: sinopsis || null,
     etiquetadvd: game.etiquetaDvd,
     copias: game.copias || 1,

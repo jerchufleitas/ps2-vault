@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Search,
   LayoutGrid,
@@ -10,8 +10,17 @@ import {
   X,
   History,
   Clock,
+  Download,
+  FileSpreadsheet,
+  FileCode,
+  Eye,
+  Share2,
+  Lock,
+  Unlock,
+  Keyboard,
 } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
+import { exportToJSON, exportToCSV } from '../../utils/exportCatalog';
 import { GENRES_OFICIALES } from '../../constants/catalog';
 import type { SortOption, GenreType } from '../../types/catalog';
 
@@ -21,6 +30,7 @@ interface TopNavProps {
   viewMode: 'grid' | 'list';
   onViewModeChange: (mode: 'grid' | 'list') => void;
   onOpenAddModal: () => void;
+  onOpenHotkeysModal?: () => void;
   onLogoClick?: () => void;
   totalGames?: number;
   selectedGenre?: GenreType | 'Todos';
@@ -33,6 +43,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   viewMode,
   onViewModeChange,
   onOpenAddModal,
+  onOpenHotkeysModal,
   onLogoClick,
   selectedGenre = 'Todos',
   onSelectGenre,
@@ -40,9 +51,11 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const {
+    filteredGames,
     gridColumns,
     setGridColumns,
     sortOption,
@@ -53,7 +66,51 @@ export const TopNav: React.FC<TopNavProps> = ({
     clearSearchHistory,
     genreCounts,
     metrics,
+    isReadOnly,
+    unlockAdmin,
+    lockAdmin,
   } = useCatalog();
+
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showAdminPinModal, setShowAdminPinModal] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState(false);
+
+  const handleShareGuestLink = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('admin');
+    url.searchParams.set('guest', 'true');
+    navigator.clipboard.writeText(url.toString());
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const success = unlockAdmin(pinInput);
+    if (success) {
+      setShowAdminPinModal(false);
+      setPinInput('');
+      setPinError(false);
+    } else {
+      setPinError(true);
+    }
+  };
+
+  useEffect(() => {
+    const handleFocusSearch = () => {
+      setIsSearchExpanded(true);
+      setTimeout(() => {
+        const input = inputRef.current || (document.getElementById('desktop-search-input') as HTMLInputElement);
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 100);
+    };
+    window.addEventListener('focus-search', handleFocusSearch);
+    return () => window.removeEventListener('focus-search', handleFocusSearch);
+  }, []);
 
   const handleSearchIconClick = () => {
     setIsSearchExpanded(true);
@@ -191,6 +248,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <div className="relative flex items-center h-8 transition-all duration-300 w-44 sm:w-60 md:w-72">
             <Search className="absolute left-3 w-3.5 h-3.5 text-[#00E5FF] z-10" />
             <input
+              id="desktop-search-input"
               ref={inputRef}
               type="text"
               value={searchQuery}
@@ -351,15 +409,179 @@ export const TopNav: React.FC<TopNavProps> = ({
           </button>
         </div>
 
-        {/* Big "+" Add Game Button (Desktop Only) - Circular rounded-full */}
-        <button
-          onClick={onOpenAddModal}
-          className="hidden lg:flex w-8 h-8 rounded-full bg-[#0070D1] hover:bg-[#0082EE] text-white border-none transition-all hover:scale-105 active:scale-95 items-center justify-center cursor-pointer flex-shrink-0 shadow-[0_0_15px_rgba(0,112,209,0.4)]"
-          title="Añadir Juego"
-        >
-          <Plus size={16} className="stroke-[2.5]" />
-        </button>
+        {/* Export Catalog Dropdown (Desktop Only) - Circular Icon-Only Button */}
+        <div className="relative flex-shrink-0 hidden lg:block">
+          <button
+            onClick={() => setIsExportMenuOpen((prev) => !prev)}
+            className={`w-8 h-8 rounded-full bg-white/5 border-none text-slate-300 hover:text-white transition-all flex items-center justify-center cursor-pointer select-none backdrop-blur-sm ${
+              isExportMenuOpen ? 'bg-white/10 text-[#00E5FF]' : ''
+            }`}
+            title="Exportar Catálogo"
+          >
+            <Download size={15} className="text-[#00E5FF]" />
+          </button>
+
+          {isExportMenuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setIsExportMenuOpen(false)}
+              />
+              <div className="absolute right-0 top-10 w-48 bg-[#0B101B]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-1.5 z-[100] animate-fadeIn text-xs">
+                <div className="px-2 py-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  Exportar Catálogo
+                </div>
+                <button
+                  onClick={() => {
+                    exportToJSON(filteredGames);
+                    setIsExportMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer text-left font-medium"
+                >
+                  <FileCode size={14} className="text-[#00E5FF]" />
+                  <span>Exportar como JSON</span>
+                </button>
+                <button
+                  onClick={() => {
+                    exportToCSV(filteredGames);
+                    setIsExportMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer text-left font-medium"
+                >
+                  <FileSpreadsheet size={14} className="text-[#00E676]" />
+                  <span>Exportar como CSV</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Keyboard Hotkeys Help Trigger Button */}
+        {onOpenHotkeysModal && (
+          <button
+            onClick={onOpenHotkeysModal}
+            className="hidden lg:flex w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border-none text-slate-300 hover:text-[#00E5FF] transition-all items-center justify-center cursor-pointer select-none backdrop-blur-sm"
+            title="Atajos de teclado (?)"
+          >
+            <Keyboard size={15} />
+          </button>
+        )}
+
+        {/* Admin Controls / Modo Lectura Badge (Desktop) */}
+        {isReadOnly ? (
+          <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
+            <button
+              onClick={() => setShowAdminPinModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00E5FF]/10 text-[#00E5FF] hover:bg-[#00E5FF]/20 text-xs font-bold border border-[#00E5FF]/25 backdrop-blur-sm select-none transition-all cursor-pointer"
+              title="Haz clic para desbloquear el Modo Administrador"
+            >
+              <Eye size={13} />
+              <span>Modo Lectura</span>
+              <Lock size={12} className="ml-0.5 text-[#00E5FF]/70" />
+            </button>
+            <button
+              onClick={handleShareGuestLink}
+              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border-none text-slate-300 hover:text-white transition-all flex items-center justify-center cursor-pointer backdrop-blur-sm relative"
+              title="Copiar enlace en modo lectura para compartir"
+            >
+              <Share2 size={14} className={copiedLink ? 'text-[#00E676]' : ''} />
+              {copiedLink && (
+                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-[#00E676] text-black text-[10px] font-bold px-2 py-0.5 rounded shadow-lg whitespace-nowrap animate-fadeIn">
+                  ¡Copiado!
+                </span>
+              )}
+            </button>
+          </div>
+        ) : (
+          <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
+            <button
+              onClick={lockAdmin}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 text-xs font-bold border border-amber-500/30 backdrop-blur-sm select-none transition-all cursor-pointer"
+              title="Bloquear y volver a Modo Lectura"
+            >
+              <Unlock size={13} />
+              <span>Modo Admin</span>
+            </button>
+
+            <button
+              onClick={onOpenAddModal}
+              className="flex items-center justify-center w-8 h-8 rounded-full bg-[#0070D1] hover:bg-[#0082EE] text-white border-none transition-all hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0 shadow-[0_0_15px_rgba(0,112,209,0.4)]"
+              title="Añadir Juego"
+            >
+              <Plus size={16} className="stroke-[2.5]" />
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Glassmorphic Admin PIN Unlock Modal */}
+      {showAdminPinModal && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+          onClick={() => setShowAdminPinModal(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-[#0A101D] border border-cyan-500/30 rounded-2xl p-6 shadow-[0_0_50px_rgba(0,229,255,0.15)] space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+              <div className="flex items-center gap-2 text-[#00E5FF]">
+                <Lock size={18} />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                  Acceso Administrador
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowAdminPinModal(false)}
+                className="text-slate-400 hover:text-white p-1 border-none bg-transparent"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Ingresá la clave de administrador para desbloquear las acciones de agregar, editar y eliminar juegos.
+            </p>
+
+            <form onSubmit={handleUnlockSubmit} className="space-y-3">
+              <div>
+                <input
+                  type="password"
+                  placeholder="Clave de administración"
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    setPinError(false);
+                  }}
+                  autoFocus
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-[#00E5FF] transition-colors"
+                />
+                {pinError && (
+                  <span className="block text-[11px] text-rose-400 font-medium mt-1">
+                    Clave incorrecta. Intentalo de nuevo.
+                  </span>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPinModal(false)}
+                  className="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors cursor-pointer border-none"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold text-black bg-[#00E5FF] hover:bg-[#33ECFF] transition-colors cursor-pointer border-none shadow-[0_0_15px_rgba(0,229,255,0.4)]"
+                >
+                  Desbloquear
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   </header>
   );

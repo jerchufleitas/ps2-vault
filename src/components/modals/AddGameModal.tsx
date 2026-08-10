@@ -25,6 +25,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
   const [linkIso, setLinkIso] = useState('');
   const [linkCaratula, setLinkCaratula] = useState('');
   const [youtubeGameplayUrl, setYoutubeGameplayUrl] = useState('');
+  const [capturas, setCapturas] = useState('');
   const [faltaCaratula, setFaltaCaratula] = useState(true);
   const [etiquetaDvd, setEtiquetaDvd] = useState(false);
   const [sinopsis, setSinopsis] = useState('');
@@ -76,6 +77,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       setLinkIso('');
       setLinkCaratula('');
       setYoutubeGameplayUrl('');
+      setCapturas('');
       setFaltaCaratula(true);
       setEtiquetaDvd(false);
       setSinopsis('');
@@ -131,9 +133,8 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       linkIso: linkIso.trim() || undefined,
       linkCaratula: linkCaratula.trim() || undefined,
       youtubeGameplayUrl: youtubeGameplayUrl.trim() || undefined,
-      faltaCaratula,
+      capturas: capturas ? capturas.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
       etiquetaDvd,
-      tamanioMb: 0,
       sinopsis: sinopsis.trim() || undefined,
     });
 
@@ -405,6 +406,16 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
             placeholder="https://youtube.com/... (auto si se deja vacío)"
             value={youtubeGameplayUrl}
             onChange={(e) => setYoutubeGameplayUrl(e.target.value)}
+          />
+        </div>
+
+        {/* Capturas Screenshots URLs */}
+        <div>
+          <Input
+            label="URLs de Capturas / Screenshots (separadas por coma)"
+            placeholder="https://img1.png, https://img2.jpg"
+            value={capturas}
+            onChange={(e) => setCapturas(e.target.value)}
           />
         </div>
 

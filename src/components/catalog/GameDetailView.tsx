@@ -7,8 +7,7 @@ import {
   Edit3,
   Trash2,
 } from "lucide-react";
-
-import { useDailymotionGameplay } from "../../utils/gameplayVideo";
+import { useCatalog } from "../../context/CatalogContext";
 
 interface GameDetailViewProps {
   game: GameItem;
@@ -24,7 +23,6 @@ interface GameDetailViewProps {
  */
 const getCleanSearchTitle = (fullTitle: string): string => {
   if (!fullTitle) return "";
-  // Replace all non-alphanumeric characters (colons, hyphens, quotes, slashes, etc.) with spaces
   const cleanTitle = fullTitle
     .replace(/[^a-zA-Z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
@@ -38,6 +36,8 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { isReadOnly } = useCatalog();
+
   // ESC key handler to close detail projection view
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,35 +70,8 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
     return game.sinopsis.slice(0, maxChars).trim() + "...";
   }, [game.sinopsis]);
 
-  const [isVideoActive, setIsVideoActive] = React.useState(false);
-  const [isVideoLoaded, setIsVideoLoaded] = React.useState(false);
-  const hoverTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { embedUrl } = useDailymotionGameplay(game.titulo);
-
-  const handleMouseEnter = () => {
-    hoverTimerRef.current = setTimeout(() => {
-      setIsVideoLoaded(false);
-      setIsVideoActive(true);
-    }, 250);
-  };
-
-  const handleMouseLeave = () => {
-    if (hoverTimerRef.current) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-    setIsVideoActive(false);
-    setIsVideoLoaded(false);
-  };
-
-  React.useEffect(() => {
-    return () => {
-      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    };
-  }, []);
-
   return (
-    <div className="w-full max-w-5xl mx-auto pt-4 pb-6 px-5 md:pt-6 md:pb-8 md:px-10 rounded-3xl bg-[#070D18]/50 backdrop-blur-2xl border-none shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-[#E0E6ED] font-sans animate-fadeIn my-2 md:my-4 relative">
+    <div className="w-full max-w-4xl mx-auto pt-4 pb-6 px-5 md:pt-6 md:pb-8 md:px-10 rounded-3xl bg-[#070D18]/50 backdrop-blur-2xl border-none shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-[#E0E6ED] font-sans animate-fadeIn my-2 md:my-4 relative">
       {/* Minimalist Top-Right Close Button X */}
       <button
         onClick={onBack}
@@ -112,53 +85,23 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mt-2">
         {/* Left Column: PS2 Cover Poster & Actions */}
         <div className="lg:col-span-5 flex flex-col items-center gap-5 w-full">
-          {/* Pure Static Clean 2D Cover Image with Subtle Halo + Dailymotion Video Swap */}
-          <div
-            className="relative w-full max-w-[320px] aspect-[3/4] flex justify-center items-center group my-1 cursor-pointer rounded-xl overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.85)] border-none"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-          >
+          {/* Pure Static Clean 2D Cover Image with Subtle Halo */}
+          <div className="relative w-full max-w-[320px] aspect-[3/4] flex justify-center items-center group my-1 rounded-xl overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.85)] border-none">
             {/* Ambient Cyan/Blue Halo */}
             <div className="absolute -inset-1 bg-[#0070D1]/30 rounded-xl blur-md opacity-80 group-hover:opacity-100 transition-all duration-300 pointer-events-none z-0" />
 
-            {/* Base Cover Image (Masks Dailymotion loading spinner until video is ready) */}
+            {/* Base Cover Image */}
             <img
               src={game.imagen || "/ps2-cover-placeholder.png"}
               alt={game.titulo}
-              className={`w-full h-full object-cover rounded-xl relative z-10 transition-opacity duration-500 ${
-                isVideoActive && isVideoLoaded ? "opacity-0" : "opacity-100"
-              }`}
+              className="w-full h-full object-cover rounded-xl relative z-10"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = "/ps2-cover-placeholder.png";
               }}
             />
-
-            {/* Scaled/Zoomed 16:9 Video iFrame (Converts horizontal video to fill 3:4 vertical cover format) */}
-            {isVideoActive && embedUrl && (
-              <div className="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden rounded-xl z-20 pointer-events-none bg-black">
-                <iframe
-                  src={embedUrl}
-                  title={`Gameplay de ${game.titulo}`}
-                  style={{
-                    width: "177.77%",
-                    height: "133.33%",
-                    transform: "scale(2.4)",
-                    transformOrigin: "center center",
-                  }}
-                  className={`max-w-none max-h-none rounded-xl border-none transition-opacity duration-700 ${
-                    isVideoLoaded ? "opacity-100" : "opacity-0"
-                  }`}
-                  allow="autoplay; encrypted-media"
-                  onLoad={() => {
-                    // 1800ms delay ensures Dailymotion's internal player finishes buffering before showing video
-                    setTimeout(() => setIsVideoLoaded(true), 1800);
-                  }}
-                />
-              </div>
-            )}
           </div>
 
-          {/* Action Icons Section Under Cover - Pure Floating Icons, Centered Under Cover */}
+          {/* Action Icons Section Under Cover */}
           <div className="w-full flex items-center justify-center gap-5 px-1 mt-1">
             {/* Primary ISO Download Icon */}
             <a
@@ -184,18 +127,20 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
               <ImageIcon className="w-4 h-4 md:w-5 md:h-5" />
             </a>
 
-            {/* Edit Game Record Icon */}
-            <button
-              onClick={() => onEdit(game)}
-              title="Editar registro"
-              aria-label={`Editar registro de ${game.titulo}`}
-              className="text-slate-400 hover:text-cyan-400 transition-all duration-200 hover:scale-115 cursor-pointer p-1"
-            >
-              <Edit3 className="w-4 h-4 md:w-5 md:h-5" />
-            </button>
+            {/* Edit Game Record Icon (Admin Only) */}
+            {!isReadOnly && (
+              <button
+                onClick={() => onEdit(game)}
+                title="Editar registro"
+                aria-label={`Editar registro de ${game.titulo}`}
+                className="text-slate-400 hover:text-cyan-400 transition-all duration-200 hover:scale-115 cursor-pointer p-1"
+              >
+                <Edit3 className="w-4 h-4 md:w-5 md:h-5" />
+              </button>
+            )}
 
-            {/* Delete Game Record Icon */}
-            {onDelete ? (
+            {/* Delete Game Record Icon (Admin Only) */}
+            {!isReadOnly && onDelete ? (
               <button
                 onClick={() => {
                   if (
@@ -223,7 +168,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
             {game.titulo}
           </h1>
 
-          {/* Clean Vertical Specs List - Compacted Vertical Spacing */}
+          {/* Clean Vertical Specs List */}
           <div className="flex flex-col mb-4">
             {/* CÓDIGO ÚNICO / SERIAL */}
             <div className="flex items-center justify-between py-1.5 border-none">

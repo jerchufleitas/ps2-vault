@@ -38,6 +38,9 @@ interface CatalogContextType {
   totalPages: number;
   itemsPerPage: number;
   paginatedGames: GameItem[];
+  isReadOnly: boolean;
+  unlockAdmin: (passcode?: string) => boolean;
+  lockAdmin: () => void;
   addGame: (game: Omit<GameItem, 'id'>) => void;
   updateGame: (id: string, updated: Partial<GameItem>) => void;
   deleteGame: (id: string) => void;
@@ -104,9 +107,67 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [gridColumns, setGridColumns] = useState<number>(5);
 
+  const [isReadOnly, setIsReadOnly] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      // Forced guest mode via URL
+      if (params.get('guest') === 'true' || params.get('guest') === '1') {
+        localStorage.removeItem('ps2_vault_admin_session');
+        return true;
+      }
+      // Forced admin mode via URL
+      if (
+        params.get('admin') === 'true' ||
+        params.get('admin') === '1' ||
+        params.get('mode') === 'admin'
+      ) {
+        localStorage.setItem('ps2_vault_admin_session', 'true');
+        return false;
+      }
+      // Check stored admin session
+      const savedAdmin = localStorage.getItem('ps2_vault_admin_session');
+      if (savedAdmin === 'true') {
+        return false;
+      }
+    } catch {
+      // Fallback to read-only
+    }
+    // DEFAULT IS READ-ONLY / GUEST MODE
+    return true;
+  });
+
+  const unlockAdmin = (passcode?: string): boolean => {
+    const validPin = (import.meta as any).env?.VITE_ADMIN_PIN || '3232';
+    if (!passcode || passcode.trim().toLowerCase() === validPin.toLowerCase()) {
+      setIsReadOnly(false);
+      try {
+        localStorage.setItem('ps2_vault_admin_session', 'true');
+      } catch {}
+      return true;
+    }
+    return false;
+  };
+
+  const lockAdmin = () => {
+    setIsReadOnly(true);
+    try {
+      localStorage.removeItem('ps2_vault_admin_session');
+    } catch {}
+  };
+
   const [selectedGameForDetail, setSelectedGameForDetail] = useState<GameItem | null>(null);
-  const [gameToEdit, setGameToEdit] = useState<GameItem | null>(null);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [gameToEdit, setGameToEditState] = useState<GameItem | null>(null);
+  const [isAddModalOpen, setIsAddModalOpenState] = useState(false);
+
+  const setGameToEdit = (game: GameItem | null) => {
+    if (isReadOnly && game !== null) return;
+    setGameToEditState(game);
+  };
+
+  const setIsAddModalOpen = (open: boolean) => {
+    if (isReadOnly && open) return;
+    setIsAddModalOpenState(open);
+  };
 
   // Sync with Supabase on mount
   useEffect(() => {
@@ -240,6 +301,10 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [filteredGames, currentPage, itemsPerPage]);
 
   const addGame = async (gameData: Omit<GameItem, 'id'>) => {
+    if (isReadOnly) {
+      console.warn('Operación bloqueada: El catálogo está en modo lectura (guest mode).');
+      return;
+    }
     const id = gameData.codigoJuego || `SLUS-${Math.floor(10000 + Math.random() * 90000)}`;
     const created_at = (gameData as any).created_at || new Date().toISOString();
     const newGame: GameItem = { ...gameData, id, created_at };
@@ -249,6 +314,10 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const updateGame = async (id: string, updated: Partial<GameItem>) => {
+    if (isReadOnly) {
+      console.warn('Operación bloqueada: El catálogo está en modo lectura (guest mode).');
+      return;
+    }
     let updatedGame: GameItem | null = null;
     setGames((prev) => {
       return prev.map((g) => {
@@ -276,6 +345,10 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const deleteGame = async (id: string) => {
+    if (isReadOnly) {
+      console.warn('Operación bloqueada: El catálogo está en modo lectura (guest mode).');
+      return;
+    }
     setGames((prev) => prev.filter((g) => g.id !== id));
     if (selectedGameForDetail?.id === id) setSelectedGameForDetail(null);
     if (gameToEdit?.id === id) setGameToEdit(null);
@@ -319,6 +392,9 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         totalPages,
         itemsPerPage,
         paginatedGames,
+        isReadOnly,
+        unlockAdmin,
+        lockAdmin,
         addGame,
         updateGame,
         deleteGame,

@@ -235,6 +235,23 @@ export const EditGameModal: React.FC<EditGameModalProps> = ({
           />
         </div>
 
+        {/* Capturas Screenshots URLs */}
+        <div>
+          <Input
+            label="URLs de Capturas / Screenshots (separadas por coma)"
+            placeholder="https://img1.png, https://img2.jpg"
+            value={formData.capturas ? formData.capturas.join(', ') : ''}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                capturas: e.target.value
+                  ? e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
+                  : undefined,
+              })
+            }
+          />
+        </div>
+
         {/* Explicit NO / SI Button Selectors for Print Status */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>

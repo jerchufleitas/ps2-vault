@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Search,
   LayoutGrid,
@@ -8,8 +8,11 @@ import {
   X,
   ArrowUpDown,
   Check,
+  FileCode,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
+import { exportToJSON, exportToCSV } from '../../utils/exportCatalog';
 import type { SortOption } from '../../types/catalog';
 
 interface BottomNavMobileProps {
@@ -33,7 +36,22 @@ export const BottomNavMobile: React.FC<BottomNavMobileProps> = ({
   const [isSortOpen, setIsSortOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { sortOption, setSortOption } = useCatalog();
+  const { sortOption, setSortOption, filteredGames, isReadOnly } = useCatalog();
+
+  useEffect(() => {
+    const handleFocusSearch = () => {
+      setIsSearchOpen(true);
+      setTimeout(() => {
+        const input = inputRef.current || (document.getElementById('mobile-search-input') as HTMLInputElement);
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 100);
+    };
+    window.addEventListener('focus-search', handleFocusSearch);
+    return () => window.removeEventListener('focus-search', handleFocusSearch);
+  }, []);
 
   const sortLabels: Record<SortOption, string> = {
     recientes: 'Agregados Recientemente',
@@ -98,34 +116,61 @@ export const BottomNavMobile: React.FC<BottomNavMobileProps> = ({
         </>
       )}
 
-      {/* Expandable Search Input Bar overlay when active */}
+      {/* Expandable Search Input Bar overlay when active + Export options */}
       {isSearchOpen && (
-        <div className="lg:hidden fixed bottom-20 left-4 right-20 max-w-xs mx-auto z-40 bg-[#001A38]/80 backdrop-blur-xl border-none p-2.5 rounded-2xl flex items-center gap-2 animate-fadeIn shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
-          <div className="relative flex-1 flex items-center">
-            <Search className="absolute left-3 w-4 h-4 text-[#00E5FF]" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Buscar juegos por nombre..."
-              className="w-full h-10 bg-white/5 border-none rounded-xl pl-9 pr-9 text-sm text-white placeholder-slate-400 focus:outline-none transition-all"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => onSearchChange('')}
-                className="absolute right-2.5 p-1 text-slate-400 hover:text-white"
-              >
-                <X size={14} />
-              </button>
-            )}
+        <div className="lg:hidden fixed bottom-20 left-4 right-20 max-w-xs mx-auto z-40 bg-[#001A38]/90 backdrop-blur-xl border border-white/10 p-3 rounded-2xl flex flex-col gap-2.5 animate-fadeIn shadow-[0_10px_30px_rgba(0,0,0,0.6)] text-slate-200">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 flex items-center">
+              <Search className="absolute left-3 w-4 h-4 text-[#00E5FF]" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Buscar juegos..."
+                className="w-full h-9 bg-white/5 border-none rounded-xl pl-9 pr-8 text-xs text-white placeholder-slate-400 focus:outline-none transition-all"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => onSearchChange('')}
+                  className="absolute right-2.5 p-1 text-slate-400 hover:text-white"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <button
+              onClick={handleCloseSearch}
+              className="px-2 py-1 text-xs font-semibold text-slate-300 hover:text-white"
+            >
+              Cerrar
+            </button>
           </div>
-          <button
-            onClick={handleCloseSearch}
-            className="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
-          >
-            Cerrar
-          </button>
+
+          {/* Integrated Export Options */}
+          <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              Exportar:
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => exportToJSON(filteredGames)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#00E5FF]/15 text-slate-200 hover:text-[#00E5FF] transition-all text-xs font-semibold cursor-pointer active:scale-95"
+                title="Exportar como JSON"
+              >
+                <FileCode size={13} className="text-[#00E5FF]" />
+                <span>JSON</span>
+              </button>
+              <button
+                onClick={() => exportToCSV(filteredGames)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#00E676]/15 text-slate-200 hover:text-[#00E676] transition-all text-xs font-semibold cursor-pointer active:scale-95"
+                title="Exportar como CSV"
+              >
+                <FileSpreadsheet size={13} className="text-[#00E676]" />
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -181,15 +226,17 @@ export const BottomNavMobile: React.FC<BottomNavMobileProps> = ({
           </button>
         </nav>
 
-        {/* Floating Action Button (FAB) "+" */}
-        <button
-          onClick={onOpenAddModal}
-          className="w-[53px] h-[53px] rounded-full bg-[#0070D1] hover:bg-[#0082EE] text-white border-none shadow-[0_5px_20px_rgba(0,0,0,0.4)] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
-          title="Añadir Juego"
-          aria-label="Añadir Nuevo Juego"
-        >
-          <Plus size={26} className="stroke-[2.5]" />
-        </button>
+        {/* Floating Action Button (FAB) "+" (Admin Only) */}
+        {!isReadOnly && (
+          <button
+            onClick={onOpenAddModal}
+            className="w-[53px] h-[53px] rounded-full bg-[#0070D1] hover:bg-[#0082EE] text-white border-none shadow-[0_5px_20px_rgba(0,0,0,0.4)] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+            title="Añadir Juego"
+            aria-label="Añadir Nuevo Juego"
+          >
+            <Plus size={26} className="stroke-[2.5]" />
+          </button>
+        )}
       </div>
     </>
   );
