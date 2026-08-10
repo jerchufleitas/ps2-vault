@@ -122,6 +122,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
       genero: resolvedGenre,
       tipoCaja,
       estado,
+      faltaCaratula,
       region,
       idioma: idioma.trim() || 'Español',
       copias: Number(copias) || 1,
@@ -378,8 +379,8 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
           />
         </div>
 
-        {/* External Links Row: ISO Link, Cover Link & YouTube Gameplay */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* External Links Row: ISO Link & Cover Link */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Link al ISO (Descarga)"
             placeholder="https://mega.nz/... o https://drive.google.com/..."
@@ -392,23 +393,6 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onA
             placeholder="https://..."
             value={linkCaratula}
             onChange={(e) => setLinkCaratula(e.target.value)}
-          />
-
-          <Input
-            label="Link / ID Gameplay YouTube"
-            placeholder="https://youtube.com/... (auto si se deja vacío)"
-            value={youtubeGameplayUrl}
-            onChange={(e) => setYoutubeGameplayUrl(e.target.value)}
-          />
-        </div>
-
-        {/* Capturas Screenshots URLs */}
-        <div>
-          <Input
-            label="URLs de Capturas / Screenshots (separadas por coma)"
-            placeholder="https://img1.png, https://img2.jpg"
-            value={capturas}
-            onChange={(e) => setCapturas(e.target.value)}
           />
         </div>
 
